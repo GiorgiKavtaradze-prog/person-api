@@ -32,8 +32,8 @@ public sealed class PersonEfService : IPersonService
 
         query = ApplyCityFilter(query, filter.City);
 
-        var page = Math.Max(filter.Page, 1);
-        var pageSize = Math.Clamp(filter.PageSize, 1, 200);
+        var page = Math.Max(filter.Page ?? 1, 1);
+        var pageSize = Math.Clamp(filter.PageSize ?? 20, 1, 200);
         var totalCount = await query.CountAsync(cancellationToken);
 
         var people = await query

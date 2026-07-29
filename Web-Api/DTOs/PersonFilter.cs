@@ -8,8 +8,8 @@ namespace WebApi.DTOs
 
         public string? City { get; init; }
 
-        public int Page { get; init; } = 1;
+        public int? Page { get; init; }
 
-        public int PageSize { get; init; } = 20;
+        public int? PageSize { get; init; }
     }
 }
