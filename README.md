@@ -2,7 +2,7 @@
 
 # 🚀 Web-Api · Person Management API
 
-### A modern, production-grade ASP.NET Core 10 Web API built with clean architecture, dual persistence, and developer-first experience.
+### A modern, production-grade ASP.NET Core 10 Web API built with clean architecture and developer-first experience.
 
 [![.NET](https://img.shields.io/badge/.NET-10.0-512BD4?style=for-the-badge&logo=dotnet&logoColor=white)](https://dotnet.microsoft.com/)
 [![EF Core](https://img.shields.io/badge/EF%20Core-10.0-512BD4?style=for-the-badge&logo=dotnet&logoColor=white)](https://learn.microsoft.com/ef/)
@@ -58,7 +58,7 @@
 | **Monitoring** | Health Checks | Built-in `/health` endpoint for orchestration platforms |
 | **Performance** | Response Caching | Built-in HTTP response caching support |
 | **Security** | CORS | Configurable cross-origin resource sharing policy |
-| **Flexibility** | Dual Persistence | Switch between EF Core (SQL Server) and JSON file storage |
+| **Flexibility** | EF Core Persistence | SQL Server (LocalDB) storage via Entity Framework Core |
 | **Reliability** | Cancellation Tokens | Cooperative cancellation propagated through the stack |
 | **Safety** | Idempotent Delete | Safe repeated deletes return consistent results |
 | **Quality** | Zero-Warning Policy | `TreatWarningsAsErrors` + `latest-recommended` analysis |
@@ -78,9 +78,7 @@
 | **API Docs** | Microsoft.AspNetCore.OpenApi | `10.0.9` |
 | **API UI** | Scalar.AspNetCore (Deep Space theme) | `2.16.16` |
 | **OpenAPI** | Microsoft.OpenApi | `2.7.5` |
-| **Swagger Alt** | NSwag.AspNetCore | `14.7.1` |
-| **Mapping** | AutoMapper | `16.2.0` |
-| **Serialization** | System.Text.Json (source-generated) | Built-in |
+| **Serialization** | System.Text.Json | Built-in |
 | **Logging** | `ILogger` + `[LoggerMessage]` source gen | Built-in |
 
 </div>
@@ -98,8 +96,6 @@ Web-Api/
     ├── appsettings.json                # Default configuration (connection string, CORS)
     ├── appsettings.Development.json    # Development-specific overrides
     ├── Web-Api.http                    # HTTP request file for IDE testing
-    ├── people.json                     # JSON store seed file (copy to output)
-    │
     ├── Properties/
     │   └── launchSettings.json         # Dev launch profiles (http/https)
     │
@@ -123,8 +119,7 @@ Web-Api/
     ├── Services/
     │   ├── Interfaces/
     │   │   └── IPersonService.cs       # Service contract
-    │   ├── PersonEfService.cs          # EF Core (SQL Server) implementation
-    │   └── PersonService.cs            # JSON file implementation (thread-safe)
+    │   └── PersonEfService.cs          # EF Core (SQL Server) implementation
     │
     ├── Extensions/
     │   ├── PersonExtensions.cs         # Entity ↔ DTO mapping helpers
@@ -132,17 +127,11 @@ Web-Api/
     │
     ├── Validators/
     │   ├── PersonCreateDtoValidator.cs
-    │   └── PersonUpdateDtoValidator.cs
+    │   ├── PersonUpdateDtoValidator.cs
+    │   └── PersonAddressCreateDtoValidator.cs
     │
     ├── Middleware/
     │   └── ExceptionHandlingMiddleware.cs  # Global error handling
-    │
-    ├── Exceptions/
-    │   └── PersonNotFoundException.cs
-    │
-    ├── Options/
-    │   ├── PersonStoreOptions.cs       # JSON store file path options
-    │   └── CorsOptions.cs              # CORS allowed origins options
     │
     ├── Responses/
     │   └── ApiResponse.cs              # Uniform response envelope<T>
@@ -161,7 +150,6 @@ Web-Api/
 
 - [.NET 10 SDK](https://dotnet.microsoft.com/download)
 - SQL Server LocalDB (included with Visual Studio / .NET SDK workload)
-  - *or* switch to the **JSON file provider** for zero-database development
 
 ### Quick Start
 
@@ -369,9 +357,6 @@ Content-Type: application/json
   },
   "Cors": {
     "AllowedOrigins": [ "http://localhost:3000", "https://localhost:3000" ]
-  },
-  "PersonStore": {
-    "FilePath": "people.json"
   }
 }
 ```
@@ -380,33 +365,6 @@ Content-Type: application/json
 | :--- | :--- |
 | `ConnectionStrings:DefaultConnection` | SQL Server connection string for EF Core |
 | `Cors:AllowedOrigins` | Allowed origins for CORS policy |
-| `PersonStore:FilePath` | JSON file path used by the file-based `PersonService` |
-
-### Switching Persistence Providers
-
-The active implementation is registered in `Program.cs`:
-
-```csharp
-// ✅ EF Core + SQL Server (default)
-builder.Services.AddScoped<IPersonService, PersonEfService>();
-
-// 🔁 JSON file storage (zero-database mode)
-// builder.Services.AddScoped<IPersonService, PersonService>();
-```
-
-<details>
-<summary>📖 Provider Comparison</summary>
-
-| Feature | `PersonEfService` | `PersonService` |
-| :--- | :--- | :--- |
-| **Storage** | SQL Server (LocalDB) | JSON file (`people.json`) |
-| **Setup** | Requires migrations | Zero setup |
-| **Thread Safety** | Database transactions | `SemaphoreSlim` + atomic `File.Move` |
-| **Serialization** | EF Core | Source-generated `PersonStoreJsonContext` |
-| **Best For** | Production, scaling | Development, testing, demos |
-| **Performance** | Indexed queries | In-memory filtering |
-
-</details>
 
 ---
 
@@ -490,10 +448,7 @@ Returns `200 OK` when the application is healthy — ideal for **Kubernetes** li
 | :--- | :--- |
 | **Clean Separation** | Controllers depend only on `IPersonService`; DTOs are decoupled from domain models via mapping extensions |
 | **Dependency Injection** | All services, validators, and the `DbContext` are registered through the built-in DI container |
-| **Options Pattern** | Strongly-typed configuration via `PersonStoreOptions` and `CorsOptions` |
-| **Source Generation** | Logger messages (`[LoggerMessage]`) and JSON serialization (`PersonStoreJsonContext`) use .NET source generators for AOT-friendly performance |
 | **Cooperative Cancellation** | Every async operation accepts a `CancellationToken` for graceful shutdown |
-| **Thread Safety** | JSON provider uses `SemaphoreSlim` + atomic file writes (`File.Move`) |
 | **Idempotency** | Delete operations are idempotent — repeated deletes return consistent results |
 
 ### Request Pipeline
