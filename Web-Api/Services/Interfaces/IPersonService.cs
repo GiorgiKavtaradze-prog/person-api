@@ -8,8 +8,6 @@ namespace WebApi.Services.Interfaces
 
         Task<PersonDto?> GetByIdAsync(int id, CancellationToken cancellationToken);
 
-        Task<IReadOnlyList<PersonDto>> FilterAsync(PersonFilter filter, CancellationToken cancellationToken);
-
         Task<PersonDto> AddAsync(PersonCreateDto dto, CancellationToken cancellationToken);
 
         Task<PersonDto?> UpdateAsync(int id, PersonUpdateDto dto, CancellationToken cancellationToken);

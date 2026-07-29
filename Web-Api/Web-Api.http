@@ -1,6 +1,51 @@
 @Web_Api_HostAddress = http://localhost:5191
 
-GET {{Web_Api_HostAddress}}/weatherforecast/
+GET {{Web_Api_HostAddress}}/api/v1/person
 Accept: application/json
+
+###
+
+GET {{Web_Api_HostAddress}}/api/v1/person/1
+Accept: application/json
+
+###
+
+POST {{Web_Api_HostAddress}}/api/v1/person
+Content-Type: application/json
+
+{
+  "firstname": "Nino",
+  "lastname": "Tsereteli",
+  "jobPosition": "Software Engineer",
+  "salary": 85000,
+  "workExperience": 5.5,
+  "address": {
+    "country": "Georgia",
+    "city": "Tbilisi",
+    "homeNumber": "12A"
+  }
+}
+
+###
+
+PUT {{Web_Api_HostAddress}}/api/v1/person/1
+Content-Type: application/json
+
+{
+  "firstname": "Nino",
+  "lastname": "Tsereteli",
+  "jobPosition": "Senior Software Engineer",
+  "salary": 95000,
+  "workExperience": 6.5,
+  "address": {
+    "country": "Georgia",
+    "city": "Tbilisi",
+    "homeNumber": "12A"
+  }
+}
+
+###
+
+DELETE {{Web_Api_HostAddress}}/api/v1/person/1
 
 ###

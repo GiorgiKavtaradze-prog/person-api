@@ -52,26 +52,6 @@ public sealed class PersonEfService : IPersonService
         return person?.ToDto();
     }
 
-    public async Task<IReadOnlyList<PersonDto>> FilterAsync(PersonFilter filter, CancellationToken cancellationToken)
-    {
-        var query = _context.People.AsQueryable();
-
-        if (filter.MinSalary.HasValue)
-        {
-            query = query.Where(p => p.Salary >= filter.MinSalary.Value);
-        }
-
-        if (filter.MaxSalary.HasValue)
-        {
-            query = query.Where(p => p.Salary <= filter.MaxSalary.Value);
-        }
-
-        query = ApplyCityFilter(query, filter.City);
-
-        var people = await query.ToListAsync(cancellationToken);
-        return people.ToDtos();
-    }
-
     public async Task<PersonDto> AddAsync(PersonCreateDto dto, CancellationToken cancellationToken)
     {
         var person = dto.ToEntity();

@@ -5,7 +5,6 @@ using Microsoft.EntityFrameworkCore;
 using Scalar.AspNetCore;
 using WebApi.Data;
 using WebApi.Middleware;
-using WebApi.Options;
 using WebApi.Services;
 using WebApi.Services.Interfaces;
 using WebApi.Validators;
@@ -13,9 +12,6 @@ using WebApi.Validators;
 using WebApplicationApp = Microsoft.AspNetCore.Builder.WebApplication;
 
 var builder = WebApplicationApp.CreateBuilder(args);
-
-builder.Services.Configure<PersonStoreOptions>(
-    builder.Configuration.GetSection(PersonStoreOptions.SectionName));
 
 builder.Services.AddScoped<IPersonService, PersonEfService>();
 
