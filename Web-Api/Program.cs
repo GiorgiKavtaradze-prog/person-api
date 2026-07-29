@@ -4,6 +4,7 @@ using FluentValidation.AspNetCore;
 using Microsoft.EntityFrameworkCore;
 using Scalar.AspNetCore;
 using WebApi.Data;
+using WebApi.Mappings;
 using WebApi.Middleware;
 using WebApi.Services;
 using WebApi.Services.Interfaces;
@@ -14,6 +15,7 @@ using WebApplicationApp = Microsoft.AspNetCore.Builder.WebApplication;
 var builder = WebApplicationApp.CreateBuilder(args);
 
 builder.Services.AddScoped<IPersonService, PersonEfService>();
+builder.Services.AddAutoMapper(cfg => cfg.AddProfile<PersonProfile>());
 
 builder.Services.AddControllers();
 builder.Services.AddEndpointsApiExplorer();
