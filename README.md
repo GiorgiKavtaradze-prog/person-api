@@ -11,14 +11,11 @@
 [![Scalar](https://img.shields.io/badge/Scalar-2.16-1A1A1A?style=for-the-badge&logo=scalar&logoColor=white)](https://scalar.com/)
 [![License](https://img.shields.io/badge/license-MIT-green?style=for-the-badge)](LICENSE)
 
-[![Build](https://img.shields.io/badge/build-passing-brightgreen?style=flat-square)]()
-[![Code Quality](https://img.shields.io/badge/code%20quality-A%2B-brightgreen?style=flat-square)]()
-[![PRs Welcome](https://img.shields.io/badge/PRs-welcome-brightgreen?style=flat-square)]()
-[![Stars](https://img.shields.io/badge/⭐-Stars-yellow?style=flat-square)]()
-
 </div>
 
 ---
+
+![C# CommSchool image](public/CommSchool.jpg)  
 
 > [!IMPORTANT]
 > Built on the **latest .NET 10** runtime with `TreatWarningsAsErrors`, `latest-recommended` analysis level, and enforced code style — this project represents **enterprise-grade engineering standards** from day one.
