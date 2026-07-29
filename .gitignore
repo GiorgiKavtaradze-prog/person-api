@@ -1,0 +1,184 @@
+## ──────────────────────────────────────────────────────────────
+##  .NET 10 / ASP.NET Core — Professional .gitignore
+##  Web-Api · Person Management API
+## ──────────────────────────────────────────────────────────────
+
+## 🔧 Build Output & Intermediate Files
+[Bb]in/
+[Oo]bj/
+[Dd]ebug/
+[Rr]elease/
+x64/
+x86/
+[Aa]rtifacts/
+build/
+bld/
+*.dll
+*.exe
+*.pdb
+*.cache
+*.ilk
+*.meta
+*.obj
+*.iobj
+*.ipdb
+*.idb
+*.opendb
+*.opensdf
+*.sdf
+*.tlog
+
+## 📦 NuGet
+*.nupkg
+*.snupkg
+*.nuget.props
+*.nuget.targets
+**/[Pp]ackages/*
+!**/[Pp]ackages/build/
+.nuget/
+nuget.exe
+nuget.config
+
+## 🏗️ Project Files (User-Specific)
+*.user
+*.suo
+*.userosscache
+*.sln.docstates
+*.userprefs
+*.csproj.user
+*.vbproj.user
+*.vcproj.user
+*.vspscc
+*.vssscc
+
+## 💡 Visual Studio
+.vs/
+*.vshistory.*
+*.ide
+*.VC.db
+*.VC.VC.opendb
+
+## 🆚 VS Code
+.vscode/
+!.vscode/settings.json
+!.vscode/tasks.json
+!.vscode/launch.json
+!.vscode/extensions.json
+!.vscode/*.code-snippets
+
+## 🏍️ JetBrains Rider
+.idea/
+*.sln.iml
+.idea/**/workspace.xml
+.idea/**/tasks.xml
+.idea/**/usage.statistics.xml
+.idea/**/dictionaries
+.idea/**/shelf
+.idea/**/contentModel.xml
+
+## 🌊 Other IDEs
+*.swp
+*.swo
+*~
+.DS_Store
+Thumbs.db
+ehthumbs.db
+Desktop.ini
+$RECYCLE.BIN/
+
+## 🗃️ EF Core
+# Keep migrations tracked, ignore EF tools cache
+.dotnet/
+*.dbmdl
+*.dbproj
+*.dbproj.schemaview
+*.ldf
+*.mdf
+
+## 🔐 Secrets & Sensitive Configuration
+# Keep template configs tracked, ignore user-specific secrets
+*secrets.json
+appsettings.*.Secrets.json
+.env
+.env.*
+!.env.example
+
+## 📊 Logs & Diagnostics
+*.log
+*.txt
+logs/
+Logs/
+trace.log
+*.trc
+*.diag
+
+## 🧪 Test Results
+[Tt]est[Rr]esult*/
+[Bb]uild[Ll]og.*
+TestResults/
+*.coverage
+*.coveragexml
+coverage*.json
+coverage*.xml
+coverage*.info
+*.tix
+
+## 📁 Publish & Deployment
+publish/
+PublishProfiles/
+*.publishproj
+*.publishsettings
+*.pubxml
+!**/Properties/PublishProfiles/*.pubxml
+*.azurePubxml
+*.pubxml.user
+
+## 🐳 Docker
+.docker/
+docker-compose.override.yml
+
+## 🌐 ASP.NET Core Specific
+*.pidb
+*.svclog
+*.svcmap
+*.binlog
+*.diagsession
+*.etl
+*.lastbuildstate
+*.unsuccessfulbuild
+*.binlog
+
+## 📤 Runtime Data (JSON store runtime output)
+# people.json is a seed file (tracked), but runtime copies in bin/ are ignored above
+# Uncomment to ignore runtime-generated people.json in root:
+# /people.json
+
+## 🎯 .NET Source Generators
+*.generated.cs
+*.g.cs
+
+## 🔍 Analysis & Coverage Tools
+_StyleCop*/
+StyleCop.*
+*.StyleCopCache
+StyleCopReport.*
+*.StyleCopViolations.xml
+*.StyleCop.Cache
+
+## 📐 SonarQube / SonarCloud
+.sonar/
+.sonarqube/
+sonar-project.properties
+.scannerwork/
+
+## 🧹 Cleanup
+*.bak
+*.tmp
+*.temp
+*.old
+*.orig
+*.rej
+
+## ──────────────────────────────────────────────────────────────
+##  End of .gitignore
+## ──────────────────────────────────────────────────────────────
