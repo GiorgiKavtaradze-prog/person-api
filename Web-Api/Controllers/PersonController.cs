@@ -4,36 +4,33 @@ using WebApi.DTOs;
 using WebApi.Responses;
 using WebApi.Services.Interfaces;
 
-namespace WebApplication.Controllers;
+namespace WebApi.Controllers;
 
 [ApiController]
 [ApiVersion("1.0")]
-[Route("api/v{version:apiVersion}/[controller]")]
+[Route("api/v{version:apiVersion}/person")]
 [Produces("application/json")]
 public sealed class PersonController(IPersonService personService) : ControllerBase
 {
-    private readonly IPersonService _personService = personService;
-
     [HttpGet]
+    [ResponseCache(Duration = 60, VaryByQueryKeys = ["*"])]
     [ProducesResponseType(typeof(ApiResponse<PagedResult<PersonDto>>), StatusCodes.Status200OK)]
     public async Task<ActionResult<ApiResponse<PagedResult<PersonDto>>>> GetPeople(
         [FromQuery] PersonFilter filter,
-        CancellationToken cancellationToken)
+        CancellationToken ct)
     {
-        var paged = await _personService.GetPagedAsync(filter, cancellationToken);
+        var paged = await personService.GetPagedAsync(filter, ct);
         return Ok(ApiResponse.Ok(paged));
     }
 
     [HttpGet("{id:int}")]
     [ProducesResponseType(typeof(ApiResponse<PersonDto>), StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
-    public async Task<ActionResult<ApiResponse<PersonDto>>> GetPersonById(int id, CancellationToken cancellationToken)
+    public async Task<ActionResult<ApiResponse<PersonDto>>> GetPersonById(int id, CancellationToken ct)
     {
-        var person = await _personService.GetByIdAsync(id, cancellationToken);
+        var person = await personService.GetByIdAsync(id, ct);
         if (person is null)
-        {
             return NotFound(ApiResponse.Fail<PersonDto>($"Person with id {id} not found"));
-        }
 
         return Ok(ApiResponse.Ok(person));
     }
@@ -43,9 +40,9 @@ public sealed class PersonController(IPersonService personService) : ControllerB
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
     public async Task<ActionResult<ApiResponse<PersonDto>>> CreatePerson(
         [FromBody] PersonCreateDto person,
-        CancellationToken cancellationToken)
+        CancellationToken ct)
     {
-        var created = await _personService.AddAsync(person, cancellationToken);
+        var created = await personService.AddAsync(person, ct);
 
         return CreatedAtAction(
             nameof(GetPersonById),
@@ -60,13 +57,11 @@ public sealed class PersonController(IPersonService personService) : ControllerB
     public async Task<ActionResult<ApiResponse<PersonDto>>> UpdatePerson(
         int id,
         [FromBody] PersonUpdateDto person,
-        CancellationToken cancellationToken)
+        CancellationToken ct)
     {
-        var updated = await _personService.UpdateAsync(id, person, cancellationToken);
+        var updated = await personService.UpdateAsync(id, person, ct);
         if (updated is null)
-        {
             return NotFound(ApiResponse.Fail<PersonDto>($"Person with id {id} not found"));
-        }
 
         return Ok(ApiResponse.Ok(updated, "Person updated successfully"));
     }
@@ -74,16 +69,14 @@ public sealed class PersonController(IPersonService personService) : ControllerB
     [HttpDelete("{id:int}")]
     [ProducesResponseType(typeof(ApiResponse<object>), StatusCodes.Status200OK)]
     [ProducesResponseType(typeof(ApiResponse<object>), StatusCodes.Status400BadRequest)]
-    public async Task<ActionResult<ApiResponse<object>>> DeletePerson(int id, CancellationToken cancellationToken)
+    public async Task<ActionResult<ApiResponse<object>>> DeletePerson(int id, CancellationToken ct)
     {
         if (id <= 0)
-        {
             return BadRequest(ApiResponse.Fail<object>(
                 "Invalid person identifier.",
                 [$"'id' must be a positive integer. Received: {id}."]));
-        }
 
-        var deleted = await _personService.DeleteAsync(id, cancellationToken);
+        var deleted = await personService.DeleteAsync(id, ct);
 
         var message = deleted
             ? $"Person {id} was deleted successfully."
