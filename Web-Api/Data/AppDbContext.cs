@@ -1,26 +1,18 @@
-﻿using Microsoft.EntityFrameworkCore;
-using WebApi.Models;
+﻿using WebApi.Models;
 
-namespace WebApi.Data
+namespace WebApi.Data;
+
+public sealed class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(options)
 {
-    public class AppDbContext : DbContext
+    public DbSet<Person> People => Set<Person>();
+
+    protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
-        public AppDbContext(DbContextOptions<AppDbContext> options) : base(options)
-        {
-            
-        }
-        
-        public DbSet<Person> People => Set<Person>();
+        base.OnModelCreating(modelBuilder);
 
-        protected override void OnModelCreating(ModelBuilder modelBuilder)
+        modelBuilder.Entity<Person>(entity =>
         {
-            base.OnModelCreating(modelBuilder);
-
-            modelBuilder.Entity<Person>(entity =>
-            {
-                entity.Property(person => person.Salary)
-                    .HasPrecision(18, 2);
-            });
-        }
+            entity.Property(person => person.Salary).HasPrecision(18, 2);
+        });
     }
 }
