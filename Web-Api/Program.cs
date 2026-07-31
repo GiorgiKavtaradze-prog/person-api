@@ -17,7 +17,6 @@ using WebApi.Validators;
 Log.Logger = new LoggerConfiguration()
     .WriteTo.Console(formatProvider: System.Globalization.CultureInfo.InvariantCulture)
     .CreateBootstrapLogger();
-    // This comment
 try
 {
     var builder = Microsoft.AspNetCore.Builder.WebApplication.CreateBuilder(args);
