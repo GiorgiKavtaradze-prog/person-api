@@ -179,6 +179,10 @@ sonar-project.properties
 *.orig
 *.rej
 
+## 🧪 Test JSON Files
+Web-Api/login.json
+Web-Api/person-create.json
+
 ## ──────────────────────────────────────────────────────────────
 ##  End of .gitignore
 ## ──────────────────────────────────────────────────────────────
