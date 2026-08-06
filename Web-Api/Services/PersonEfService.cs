@@ -13,7 +13,9 @@ public sealed class PersonEfService(AppDbContext context) : IPersonService
             (AppDbContext ctx, int id) =>
                 ctx.People.FirstOrDefault(p => p.Id == id));
 
-    public async Task<PagedResult<PersonDto>> GetPagedAsync(PersonFilter filter, CancellationToken cancellationToken)
+    public async Task<PagedResult<PersonDto>> GetPagedAsync(
+        PersonFilter filter,
+        CancellationToken cancellationToken)
     {
         var query = context.People.AsNoTracking();
 
@@ -45,9 +47,9 @@ public sealed class PersonEfService(AppDbContext context) : IPersonService
         return person?.ToDto();
     }
 
-    public async Task<PersonDto> AddAsync(PersonCreateDto dto, CancellationToken cancellationToken)
+    public async Task<PersonDto> AddAsync(PersonCreateDto dto, int userId, CancellationToken cancellationToken)
     {
-        var person = dto.ToEntity();
+        var person = dto.ToEntity(userId);
         context.People.Add(person);
         await context.SaveChangesAsync(cancellationToken);
         return person.ToDto();
@@ -59,17 +61,7 @@ public sealed class PersonEfService(AppDbContext context) : IPersonService
         if (person is null)
             return null;
 
-        person.Firstname = dto.Firstname;
-        person.Lastname = dto.Lastname;
-        person.JobPosition = dto.JobPosition;
-        person.Salary = dto.Salary;
-        person.WorkExperience = dto.WorkExperience;
-        person.Address = new PersonAddress
-        {
-            Country = dto.Address.Country,
-            City = dto.Address.City,
-            HomeNumber = dto.Address.HomeNumber
-        };
+        dto.ApplyTo(person);
 
         await context.SaveChangesAsync(cancellationToken);
         return person.ToDto();

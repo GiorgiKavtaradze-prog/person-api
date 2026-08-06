@@ -1,6 +1,9 @@
 using Asp.Versioning;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using System.Security.Claims;
 using WebApi.DTOs;
+using WebApi.Models;
 using WebApi.Responses;
 using WebApi.Services.Interfaces;
 
@@ -10,6 +13,7 @@ namespace WebApi.Controllers;
 [ApiVersion("1.0")]
 [Route("api/v{version:apiVersion}/person")]
 [Produces("application/json")]
+[Authorize]
 public sealed class PersonController(IPersonService personService) : ControllerBase
 {
     [HttpGet]
@@ -36,13 +40,16 @@ public sealed class PersonController(IPersonService personService) : ControllerB
     }
 
     [HttpPost]
+    [Authorize(Roles = Roles.Admin)]
     [ProducesResponseType(typeof(ApiResponse<PersonDto>), StatusCodes.Status201Created)]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(StatusCodes.Status403Forbidden)]
     public async Task<ActionResult<ApiResponse<PersonDto>>> CreatePerson(
         [FromBody] PersonCreateDto person,
         CancellationToken ct)
     {
-        var created = await personService.AddAsync(person, ct);
+        var userId = GetUserId() ?? 0;
+        var created = await personService.AddAsync(person, userId, ct);
 
         return CreatedAtAction(
             nameof(GetPersonById),
@@ -51,9 +58,11 @@ public sealed class PersonController(IPersonService personService) : ControllerB
     }
 
     [HttpPut("{id:int}")]
+    [Authorize(Roles = Roles.Admin)]
     [ProducesResponseType(typeof(ApiResponse<PersonDto>), StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(StatusCodes.Status403Forbidden)]
     public async Task<ActionResult<ApiResponse<PersonDto>>> UpdatePerson(
         int id,
         [FromBody] PersonUpdateDto person,
@@ -67,8 +76,10 @@ public sealed class PersonController(IPersonService personService) : ControllerB
     }
 
     [HttpDelete("{id:int}")]
+    [Authorize(Roles = Roles.Admin)]
     [ProducesResponseType(typeof(ApiResponse<object>), StatusCodes.Status200OK)]
     [ProducesResponseType(typeof(ApiResponse<object>), StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(StatusCodes.Status403Forbidden)]
     public async Task<ActionResult<ApiResponse<object>>> DeletePerson(int id, CancellationToken ct)
     {
         if (id <= 0)
@@ -83,5 +94,12 @@ public sealed class PersonController(IPersonService personService) : ControllerB
             : $"Person {id} no longer exists — nothing to delete. The resource is already in the desired state.";
 
         return Ok(ApiResponse.Ok<object>(null, message));
+    }
+
+    private int? GetUserId()
+    {
+        var sub = User.FindFirstValue(ClaimTypes.NameIdentifier)
+            ?? User.FindFirstValue("sub");
+        return int.TryParse(sub, out var id) ? id : null;
     }
 }

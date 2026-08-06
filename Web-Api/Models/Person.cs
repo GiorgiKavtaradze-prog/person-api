@@ -13,7 +13,8 @@ public sealed record PersonAddress
 public sealed class Person
 {
     public int Id { get; set; }
-    public DateTime CreateDate { get; set; } = TimeProvider.System.GetUtcNow().DateTime;
+    public int UserId { get; set; }
+    public DateTime CreateDate { get; set; }
     public required string Firstname { get; set; }
     public required string Lastname { get; set; }
     public required string JobPosition { get; set; }

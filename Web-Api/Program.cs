@@ -2,14 +2,18 @@
 using FluentValidation;
 using FluentValidation.AspNetCore;
 using HealthChecks.UI.Client;
+using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Diagnostics.HealthChecks;
 using Microsoft.AspNetCore.HttpLogging;
 using Microsoft.AspNetCore.RateLimiting;
+using Microsoft.IdentityModel.Tokens;
 using Scalar.AspNetCore;
 using Serilog;
+using System.Text;
 using System.Threading.RateLimiting;
 using WebApi.Data;
 using WebApi.Middleware;
+using WebApi.Options;
 using WebApi.Services;
 using WebApi.Services.Interfaces;
 using WebApi.Validators;
@@ -34,6 +38,7 @@ try
 
     builder.Services.AddSingleton(TimeProvider.System);
     builder.Services.AddScoped<IPersonService, PersonEfService>();
+    builder.Services.AddScoped<IAuthService, AuthService>();
 
     builder.Services.AddControllers();
     builder.Services.AddEndpointsApiExplorer();
@@ -67,6 +72,28 @@ try
         };
     });
 
+    var jwtOptions = builder.Configuration.GetSection(JwtOptions.SectionName).Get<JwtOptions>()
+        ?? throw new InvalidOperationException("JWT configuration section is missing.");
+
+    builder.Services.Configure<JwtOptions>(builder.Configuration.GetSection(JwtOptions.SectionName));
+
+    builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
+        .AddJwtBearer(options =>
+        {
+            options.TokenValidationParameters = new TokenValidationParameters
+            {
+                ValidateIssuer = true,
+                ValidateAudience = true,
+                ValidateLifetime = true,
+                ValidateIssuerSigningKey = true,
+                ValidIssuer = jwtOptions.Issuer,
+                ValidAudience = jwtOptions.Audience,
+                IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(jwtOptions.SigningKey)) { KeyId = "webapi-signing-key" },
+                ClockSkew = TimeSpan.Zero
+            };
+        });
+
+    builder.Services.AddAuthorization();
     builder.Services.AddResponseCaching();
     builder.Services.AddOutputCache();
     builder.Services.AddRequestDecompression();
@@ -102,7 +129,22 @@ try
         });
     }
 
-    builder.Services.AddOpenApi();
+    builder.Services.AddOpenApi(options =>
+    {
+        options.AddDocumentTransformer((document, context, cancellationToken) =>
+        {
+            var components = document.Components ??= new Microsoft.OpenApi.OpenApiComponents();
+            components.SecuritySchemes ??= new Dictionary<string, Microsoft.OpenApi.IOpenApiSecurityScheme>();
+            components.SecuritySchemes["Bearer"] = new Microsoft.OpenApi.OpenApiSecurityScheme
+            {
+                Type = Microsoft.OpenApi.SecuritySchemeType.Http,
+                Scheme = "bearer",
+                BearerFormat = "JWT"
+            };
+
+            return Task.CompletedTask;
+        });
+    });
 
     var app = builder.Build();
 
@@ -132,6 +174,7 @@ try
     app.UseOutputCache();
     app.UseRequestDecompression();
     app.UseRateLimiter();
+    app.UseAuthentication();
     app.UseAuthorization();
     app.MapControllers();
 

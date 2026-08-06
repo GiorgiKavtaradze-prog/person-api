@@ -1,6 +1,6 @@
 ﻿namespace WebApi.DTOs
 {
-    public sealed record PersonCreateDto
+    public sealed record PersonCreateDto : IPersonDto
     {
         public required string Firstname { get; init; }
 

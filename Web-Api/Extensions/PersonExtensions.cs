@@ -25,10 +25,11 @@ namespace WebApi.Extensions
             return people.Select(p => p.ToDto()).ToList();
         }
 
-        public static Person ToEntity(this PersonCreateDto dto)
+        public static Person ToEntity(this PersonCreateDto dto, int userId)
         {
             return new Person
             {
+                UserId = userId,
                 CreateDate = DateTime.UtcNow,
                 Firstname = dto.Firstname,
                 Lastname = dto.Lastname,
@@ -36,6 +37,22 @@ namespace WebApi.Extensions
                 Salary = dto.Salary,
                 WorkExperience = dto.WorkExperience,
                 Address = dto.Address.ToEntity()
+            };
+        }
+
+        public static void ApplyTo(this PersonUpdateDto dto, Person person)
+        {
+            person.CreateDate = DateTime.UtcNow;
+            person.Firstname = dto.Firstname;
+            person.Lastname = dto.Lastname;
+            person.JobPosition = dto.JobPosition;
+            person.Salary = dto.Salary;
+            person.WorkExperience = dto.WorkExperience;
+            person.Address = new PersonAddress
+            {
+                Country = dto.Address.Country,
+                City = dto.Address.City,
+                HomeNumber = dto.Address.HomeNumber
             };
         }
     }
