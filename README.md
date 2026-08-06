@@ -13,8 +13,6 @@
 
 ---
 
-![C# CommSchool image](public/CommSchool.jpg)
-
 > [!IMPORTANT]
 > Built on **.NET 10** with JWT Bearer authentication, role-based authorization, API versioning, fixed-window rate limiting, output & response caching, Serilog structured logging, `TreatWarningsAsErrors`, and `latest-recommended` analysis level.
 
